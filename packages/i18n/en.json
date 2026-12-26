@@ -1,0 +1,180 @@
+{
+  "app": {
+    "name": "Patient Records",
+    "skip": "Skip to main content",
+    "sampleOnly": "Sample data only. Do not enter details of real patients.",
+    "offline": "No connection. Nothing you do now is saved until the connection is back.",
+    "language": "Language",
+    "logOut": "Log out"
+  },
+  "roles": {
+    "ward_boy": "Ward boy",
+    "records_operator": "Records operator",
+    "doctor": "Doctor",
+    "nurse": "Nurse",
+    "medical_store": "Medical store",
+    "patient": "Patient",
+    "admin": "Administrator"
+  },
+  "states": {
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "reference": "Reference: {id}"
+  },
+  "login": {
+    "title": "Log in",
+    "ended": "You were logged out because the page was not used for a while.",
+    "who": "Who is logging in?",
+    "staff": "Hospital staff",
+    "patient": "Patient",
+    "username": "Username",
+    "usernameMissing": "Enter your username.",
+    "password": "Password",
+    "passwordMissing": "Enter your password.",
+    "logIn": "Log in",
+    "lockWarning": "After 5 wrong tries, the account is locked for 15 minutes.",
+    "code": "6-digit code",
+    "codeHint": "Open the authenticator app on your phone to see the code.",
+    "sixDigits": "Enter 6 digits.",
+    "continue": "Continue",
+    "startAgain": "Start again",
+    "setupTitle": "Set up two-step login",
+    "setupText": "Doctors and administrators need a second step. Scan this picture with an authenticator app on your phone, then enter the code it shows.",
+    "setupPicture": "QR code for the authenticator app. If you cannot scan it, use the key below.",
+    "setupKey": "Or type this key into the app:",
+    "phone": "Mobile number",
+    "phoneHint": "The number you gave at the hospital counter.",
+    "phoneWrong": "Enter a 10-digit mobile number.",
+    "sendCode": "Send code",
+    "codeSent": "If this number is registered, a code is on its way to it.",
+    "otp": "Code from the message",
+    "pin": "Your own PIN",
+    "pinHint": "The 6-digit PIN you chose at the hospital counter. Do not share it.",
+    "otherPhone": "Use another number"
+  },
+  "lock": {
+    "tab": "Locked",
+    "why": "The screen was locked because it was not used for a while. Enter your password to continue.",
+    "password": "Password",
+    "unlock": "Unlock",
+    "notYou": "Not you? Log out"
+  },
+  "chooseRole": {
+    "tab": "Your roles",
+    "title": "Which work are you doing now?",
+    "why": "You see only what this role needs. You can change it later.",
+    "change": "Change role"
+  },
+  "noPermission": {
+    "tab": "Not allowed",
+    "title": "Your role cannot open this page",
+    "why": "This attempt was recorded. If you need this page for your work, ask your administrator.",
+    "goHome": "Go to my own page"
+  },
+  "notFound": {
+    "tab": "Not found",
+    "title": "This page does not exist",
+    "goHome": "Go to the first page"
+  },
+  "dashboards": {
+    "ward_boy": {
+      "title": "File counter",
+      "departments": "Departments",
+      "noDepartments": "None yet. Ask your administrator to add them.",
+      "emptyTitle": "No patients in the queue",
+      "emptyText": "Searching, registering patients and printing QR cards are not built yet. They come in Phase 2."
+    },
+    "records_operator": {
+      "title": "Old papers",
+      "departments": "Departments",
+      "noDepartments": "None yet. Ask your administrator to add them.",
+      "emptyTitle": "No papers waiting",
+      "emptyText": "Scanning and checking old papers are not built yet. They come in Phase 4."
+    },
+    "doctor": {
+      "title": "Today's patients",
+      "departments": "Your departments",
+      "noDepartments": "None yet. Ask your administrator to assign you.",
+      "emptyTitle": "No patients waiting",
+      "emptyText": "The queue comes in Phase 2, and the patient summary and prescriptions in Phase 3."
+    },
+    "nurse": {
+      "title": "Your ward",
+      "beds": "Beds: {count}",
+      "noWardTitle": "You have no ward yet",
+      "noWardText": "Ask your administrator to assign you to a ward.",
+      "emptyTitle": "No admitted patients",
+      "emptyText": "Beds, vitals and handover are not built yet. They come in Phase 6."
+    },
+    "medical_store": {
+      "title": "Prescriptions",
+      "emptyTitle": "No prescriptions to give",
+      "emptyText": "Scanning a card and giving medicines are not built yet. They come in Phase 5."
+    },
+    "patient": {
+      "title": "My record",
+      "name": "Name",
+      "id": "Patient ID",
+      "age": "Age",
+      "years": "{count} years",
+      "notRecorded": "Not recorded",
+      "sex": "Sex",
+      "sexes": { "female": "Female", "male": "Male", "other": "Other", "unknown": "Not recorded" },
+      "emptyTitle": "No visits or reports yet",
+      "emptyText": "Your visits, medicines and reports, and who opened your record, will appear here. They come in Phase 5."
+    },
+    "admin": {
+      "title": "Hospital overview",
+      "staff": "Active staff",
+      "departments": "Departments",
+      "wards": "Wards",
+      "beds": "Beds"
+    }
+  },
+  "audit": {
+    "title": "Access log",
+    "explain": "Newest first. Entries cannot be changed or deleted.",
+    "time": "Time",
+    "who": "Who",
+    "role": "Role",
+    "what": "What happened",
+    "result": "Result",
+    "unknownPerson": "Unknown person",
+    "older": "Show older entries",
+    "actions": {
+      "login": "Logged in",
+      "login_password": "Username and password entered",
+      "login_code": "Two-step code entered",
+      "login_patient": "Patient login tried",
+      "two_step_set_up": "Two-step login set up",
+      "account_locked": "Account locked after wrong tries",
+      "logout": "Logged out",
+      "session_locked": "Screen locked after no use",
+      "session_expired": "Logged out after no use",
+      "session_unlock": "Screen unlocked",
+      "role_chosen": "Role chosen",
+      "access_denied": "Tried to open something not allowed",
+      "audit_view": "Opened the access log"
+    },
+    "outcomes": { "success": "Done", "failure": "Failed", "denied": "Refused" }
+  },
+  "errors": {
+    "network": "Cannot reach the server. Nothing was saved. Check the connection and try again.",
+    "invalid_request": "Some of the information is missing or not valid.",
+    "not_found": "Not found.",
+    "method_not_allowed": "This action is not available here.",
+    "untrusted_origin": "The security check failed. Reload the page and try again.",
+    "csrf_failed": "The security check failed. Reload the page and try again.",
+    "not_signed_in": "Please log in.",
+    "session_locked": "The screen is locked. Enter your password to continue.",
+    "role_not_chosen": "Choose a role first.",
+    "not_allowed": "Your role does not allow this.",
+    "invalid_credentials": "The username or password is not correct.",
+    "invalid_code": "The code is not correct or was already used. Wait for the next code.",
+    "invalid_otp_or_pin": "The code or PIN is not correct.",
+    "login_step_expired": "This step took too long or was already used. Start again.",
+    "too_many_attempts": "Too many attempts. Wait a while and try again.",
+    "service_unavailable": "The service is not available right now. Nothing was saved. Try again soon.",
+    "server_error": "Something went wrong. Nothing was saved. Try again."
+  }
+}

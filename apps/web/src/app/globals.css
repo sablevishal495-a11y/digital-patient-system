@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mukta", system-ui, sans-serif;
+
+  --color-brand: #2137a0;
+  --color-brand-dark: #182877;
+  --color-ink: #1c2440;
+  --color-soft: #56607d;
+  --color-line: #d5dae8;
+  --color-field: #7a84a3;
+  --color-desk: #eef1f8;
+
+  --color-tab-yellow: #fbe08a;
+  --color-tab-pink: #f6c3cd;
+  --color-tab-green: #b9dfd6;
+  --color-tab-plain: #dbe1f3;
+
+  /* Only for allergies and danger. */
+  --color-danger: #b3142b;
+  --color-danger-pale: #fdecee;
+}
+
+@layer base {
+  html {
+    /* Mukta looks small for its size, and Devanagari needs room above and below the line. */
+    font-size: 106.25%;
+    line-height: 1.6;
+  }
+  body {
+    background: var(--color-desk);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* The signature element: a paper folder's tab, cut at an angle on the right. */
+@utility folder-tab {
+  clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
+  border-top-left-radius: 0.5rem;
+  padding: 0.375rem 2.25rem 0.375rem 1.25rem;
+  font-weight: 600;
+  /* The cut would hide an outer ring, so the focus ring sits inside. */
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}

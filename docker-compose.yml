@@ -1,0 +1,156 @@
+name: dprs
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-development}
+  APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+  PILOT_MODE: ${PILOT_MODE:-false}
+  HOSPITAL_CODE: ${HOSPITAL_CODE:-SAMPLE}
+  DATABASE_URL: postgresql+psycopg://dprs_app:${DB_APP_PASSWORD:?Run infra/scripts/setup first}@db:5432/dprs
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Run infra/scripts/setup first}@redis:6379/0
+  SECRET_KEY: ${SECRET_KEY:?Run infra/scripts/setup first}
+  FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?Run infra/scripts/setup first}
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run infra/scripts/setup first}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?Run infra/scripts/setup first}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Run infra/scripts/setup first}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Checks over TCP: the first-run setup server listens on a socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U dprs_app -d dprs"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+    networks: [backend]
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.12-alpine
+    # Holds only short-lived login steps and rate-limit counters, so nothing goes to disk.
+    command: ["sh", "-c", "exec redis-server --save '' --appendonly no --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run infra/scripts/setup first}
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+    restart: unless-stopped
+
+  # Runs once at each start: applies migrations, then adds sample data when allowed.
+  migrate:
+    build: { context: apps/api, target: runtime }
+    image: dprs-api
+    command: ["sh", "-c", "alembic upgrade head && python -m app.cli seed"]
+    environment:
+      <<: *api-env
+      DATABASE_OWNER_URL: postgresql+psycopg://dprs_owner:${DB_OWNER_PASSWORD}@db:5432/dprs
+      SEED_SAMPLE_DATA: ${SEED_SAMPLE_DATA:-true}
+    volumes: ["./.local:/app/.local"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  api:
+    <<: *hardening
+    image: dprs-api
+    build: { context: apps/api, target: runtime }
+    environment: *api-env
+    volumes: ["./.local:/app/.local"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+
+  web:
+    <<: *hardening
+    image: dprs-web
+    build: { context: ., dockerfile: apps/web/Dockerfile, target: runtime }
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      PILOT_MODE: ${PILOT_MODE:-false}
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+
+  proxy:
+    image: caddy:2.11-alpine
+    environment:
+      APP_PORT: ${APP_PORT:-8080}
+    volumes: ["./infra/proxy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    # Only this computer can reach it. The database and Redis are not published at all.
+    ports: ["127.0.0.1:${APP_PORT:-8080}:${APP_PORT:-8080}"]
+    depends_on:
+      web: { condition: service_healthy }
+    networks: [backend, edge]
+    restart: unless-stopped
+
+  # --- Automated checks: docker compose run --rm <name> ---
+  api-tests:
+    profiles: [test]
+    build: { context: apps/api, target: test }
+    image: dprs-api-test
+    environment:
+      APP_ENV: test
+      APP_ORIGIN: https://testserver
+      PILOT_MODE: "false"
+      HOSPITAL_CODE: HOSP_A
+      DATABASE_URL: postgresql+psycopg://dprs_app:${DB_APP_PASSWORD}@db:5432/dprs_test_0
+      DATABASE_OWNER_URL: postgresql+psycopg://dprs_owner:${DB_OWNER_PASSWORD}@db:5432/dprs_test_0
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/1
+      SECRET_KEY: ${SECRET_KEY}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY}
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [backend]
+
+  web-checks:
+    profiles: [test]
+    build: { context: ., dockerfile: apps/web/Dockerfile, target: checks }
+    image: dprs-web-checks
+
+  e2e:
+    profiles: [test]
+    build: { context: ., dockerfile: tests/e2e/Dockerfile }
+    image: dprs-e2e
+    # Shares the proxy's network so the browser really opens http://localhost.
+    network_mode: "service:proxy"
+    environment:
+      BASE_URL: http://localhost:${APP_PORT:-8080}
+      CREDENTIALS_FILE: /local/demo-credentials.json
+      OTP_OUTBOX: /local/otp-outbox.txt
+    volumes: ["./.local:/local:ro"]
+    ipc: host
+
+networks:
+  edge:
+  backend:
+    internal: true
+
+volumes:
+  db-data:

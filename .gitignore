@@ -1,0 +1,21 @@
+# Secrets and local-only files. Only .env.example is ever committed.
+.env
+.env.*
+!.env.example
+.local/*
+!.local/.gitkeep
+
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+.DS_Store
